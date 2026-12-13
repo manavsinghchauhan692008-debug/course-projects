@@ -1,0 +1,7 @@
+.DS_Store
+# made when the scripts run
+location_log.csv
+ble-navigation/dashboard.png
+slprj/
+*.slxc
+*.asv

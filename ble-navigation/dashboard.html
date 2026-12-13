@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BLE Indoor Navigation – Live Dashboard</title>
+<style>
+:root{--bg:#eef2f6;--card:#fff;--fg:#14202e;--mut:#5b6b7e;--line:#d3dce6;--fuse:#0f766e;--rssi:#c2410c;--ring:#4f46e5;--bad:#b91c1c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1621;--card:#152030;--fg:#e5edf6;--mut:#8fa3b8;--line:#26364a;--fuse:#2dd4bf;--rssi:#fb923c;--ring:#818cf8;--bad:#f87171}}
+:root[data-theme="dark"]{--bg:#0e1621;--card:#152030;--fg:#e5edf6;--mut:#8fa3b8;--line:#26364a;--fuse:#2dd4bf;--rssi:#fb923c;--ring:#818cf8;--bad:#f87171}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;padding:14px;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1{font-size:19px;margin:0 0 2px}
+.sub{color:var(--mut);margin:0 0 12px;font-size:13px;max-width:70ch}
+.grid{display:grid;gap:12px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);max-width:1100px;margin:auto}
+@media(max-width:780px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0;margin-bottom:12px}
+.grid>div>.card:last-child{margin-bottom:0}
+.wide{grid-column:1/-1;margin-bottom:0}
+h2{font-size:13px;margin:0 0 8px;font-weight:600;color:var(--mut)}
+canvas{width:100%;display:block}
+#map{aspect-ratio:7/6}#ch{height:150px}
+.big{font-size:21px;font-weight:650;font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:6px 0}
+label{display:flex;gap:8px;align-items:center;margin:8px 0}
+input[type=range]{flex:1;min-width:0}
+select,button{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px 10px}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;flex:1}.bar i{display:block;height:100%;background:var(--ring)}
+.num{width:64px;text-align:right;font-variant-numeric:tabular-nums}
+.mut{color:var(--mut)}.k1{color:var(--rssi)}.k2{color:var(--fuse)}
+.key{font-size:12.5px;color:var(--mut);margin:8px 0 0}
+.sc{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{text-align:left;padding:4px;border-bottom:1px solid var(--line);font-weight:400}
+th{color:var(--mut)}
+</style>
+</head>
+<body>
+<h1>BLE Indoor Navigation – Live Dashboard</h1>
+<p class="sub">Virtual prototype: the beacons, RSSI and IMU are all simulated, there is no hardware. Change the controls to see how the estimate changes.</p>
+<div class="grid">
+ <div class="card"><h2>Room map (6 × 5 m)</h2><canvas id="map"></canvas>
+  <p class="key"><span class="k1">Orange</span> = RSSI-only estimate, <span class="k2">green</span> = dashboard estimate, hollow circle = true position (for testing only), rings = distance from RSSI.</p></div>
+ <div>
+  <div class="card"><h2>Dashboard</h2>
+   <div class="row"><span class="mut">Device ID (changes every 15 s)</span><span id="devid" class="big">–</span></div>
+   <div class="row"><span class="mut">Approx location</span><span id="loc" class="big">–</span></div>
+   <div class="row"><span class="mut">Status</span><span id="st">–</span></div></div>
+  <div class="card"><h2>Controls</h2>
+   <label><input type="checkbox" id="fu" checked> Sensor fusion (RSSI + IMU)</label>
+   <label><input type="checkbox" id="co" checked> Consent (tracking on)</label>
+   <label>Beacon fail <select id="de"><option value="-1">none</option><option value="0">B1</option><option value="1">B2</option><option value="2">B3</option><option value="3">B4</option></select></label>
+   <label>RSSI noise <input type="range" id="no" min="1" max="8" step="0.5" value="4"><span id="nov">4 dB</span></label>
+   <button id="pa">Pause</button></div>
+  <div class="card"><h2>RSSI per beacon</h2><div id="bars"></div></div>
+ </div>
+ <div class="card wide"><h2>Error vs time (last 60 s)</h2><canvas id="ch"></canvas>
+  <div class="row"><span class="k1">RSSI only: <b id="e1">–</b> m RMS</span><span class="k2">Fusion: <b id="e2">–</b> m RMS</span></div></div>
+ <div class="card wide sc"><h2>Data log (coarse position, anonymous ID, auto-delete after 60 s)</h2>
+  <table><thead><tr><th>Time</th><th>Anonymous ID</th><th>x (m)</th><th>y (m)</th></tr></thead><tbody id="log"></tbody></table></div>
+</div>
+<script>
+const $=id=>document.getElementById(id),css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const W=6,H=5,BE=[[0,0],[W,0],[W,H],[0,H]],TX=-59,NE=2.5,CH=3,GRID=.5,SALT=15,DT=.25,Q=.005,R=2.25,IN=.025,IB=[.004,-.0025],TAU=6.2832;
+let sigma=4,fusion=true,consent=true,dead=-1,paused=false,t=0,ang=0,P=R,fused=null,log=[],rs=[],ds=[];
+const path=a=>[W/2+2.6*Math.cos(a),H/2+2*Math.sin(a)];
+let truth=path(0),z=truth.slice();
+const tr=[],ft=[],e1=[],e2=[];
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v)};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const hash=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);return(a>>>0).toString(16).padStart(8,"0")};
+const anonId=()=>hash("demo-secret|"+Math.floor(t/SALT));
+const snap=v=>Math.round(v/GRID)*GRID;
+function tick(){
+ const prev=truth;ang+=.045;truth=path(ang);t+=DT;
+ rs=BE.map((bk,i)=>{if(i===dead)return null;const d=Math.max(.1,Math.hypot(bk[0]-truth[0],bk[1]-truth[1]));let s=0;for(let c=0;c<CH;c++)s+=TX-10*NE*Math.log10(d)+sigma*gauss();return s/CH});
+ ds=rs.map(r=>r===null?null:Math.pow(10,(TX-r)/(10*NE)));
+ const ix=BE.map((_,i)=>i).filter(i=>i!==dead),b0=BE[ix[0]],d0=ds[ix[0]];
+ let s11=0,s12=0,s22=0,t1=0,t2=0;
+ for(const i of ix.slice(1)){const A1=2*(BE[i][0]-b0[0]),A2=2*(BE[i][1]-b0[1]),rh=d0*d0-ds[i]*ds[i]+BE[i][0]**2-b0[0]**2+BE[i][1]**2-b0[1]**2;s11+=A1*A1;s12+=A1*A2;s22+=A2*A2;t1+=A1*rh;t2+=A2*rh}
+ const det=s11*s22-s12*s12||1e-9;
+ z=[clamp((s22*t1-s12*t2)/det,0,W),clamp((s11*t2-s12*t1)/det,0,H)];
+ const u=[truth[0]-prev[0]+IN*gauss()+IB[0],truth[1]-prev[1]+IN*gauss()+IB[1]];
+ if(!fused)fused=z.slice();else{fused=[fused[0]+u[0],fused[1]+u[1]];P+=Q;const K=P/(P+R);fused=[fused[0]+K*(z[0]-fused[0]),fused[1]+K*(z[1]-fused[1])];P*=1-K}
+ const est=fusion?fused:z;
+ e1.push(Math.hypot(z[0]-truth[0],z[1]-truth[1]));e2.push(Math.hypot(fused[0]-truth[0],fused[1]-truth[1]));
+ tr.push(truth);ft.push(est);
+ [tr,ft,e1,e2].forEach(arr=>{if(arr.length>240)arr.shift()});
+ if(consent){if(Math.floor(t)!==Math.floor(t-DT)){log.push({t,id:anonId(),x:snap(est[0]),y:snap(est[1])});log=log.filter(r=>t-r.t<60)}}else log=[];
+ ui(est);draw();
+}
+function ui(est){
+ $("devid").textContent=consent?anonId():"–";
+ $("loc").textContent=consent?"("+snap(est[0]).toFixed(1)+", "+snap(est[1]).toFixed(1)+") m":"–";
+ $("st").textContent=consent?"tracking on":"tracking off, nothing is stored";
+ $("bars").innerHTML=rs.map((r,i)=>"<div class=row><span>B"+(i+1)+"</span><span class=bar><i style=width:"+(r===null?0:clamp((r+100)/60,0,1)*100)+"%></i></span><span class=num>"+(r===null?"off":r.toFixed(0)+" dBm")+"</span></div>").join("");
+ const rms=a=>Math.sqrt(a.reduce((s,v)=>s+v*v,0)/a.length);
+ $("e1").textContent=rms(e1).toFixed(2);$("e2").textContent=rms(e2).toFixed(2);
+ $("log").innerHTML=log.slice(-6).reverse().map(r=>"<tr><td>"+r.t.toFixed(0)+" s</td><td>"+r.id+"</td><td>"+r.x.toFixed(1)+"</td><td>"+r.y.toFixed(1)+"</td></tr>").join("")||"<tr><td colspan=4 class=mut>no data (consent off)</td></tr>";
+}
+function fit(c){const d=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*d;c.height=h*d;const x=c.getContext("2d");x.setTransform(d,0,0,d,0,0);return[x,w,h]}
+function draw(){
+ const fg=css("--fg"),mut=css("--mut"),line=css("--line"),fuse=css("--fuse"),rssi=css("--rssi"),ring=css("--ring"),bad=css("--bad");
+ let[x,w]=fit($("map"));const s=w/7,X=v=>(v+.5)*s,Y=v=>(H+.5-v)*s;
+ x.lineWidth=1;x.strokeStyle=line;
+ for(let i=1;i<W;i++){x.beginPath();x.moveTo(X(i),Y(0));x.lineTo(X(i),Y(H));x.stroke()}
+ for(let j=1;j<H;j++){x.beginPath();x.moveTo(X(0),Y(j));x.lineTo(X(W),Y(j));x.stroke()}
+ x.lineWidth=2;x.strokeStyle=fg;x.strokeRect(X(0),Y(H),W*s,H*s);
+ const trail=(a,col,lw)=>{x.strokeStyle=col;x.lineWidth=lw;x.beginPath();a.forEach((p,i)=>i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1])));x.stroke()};
+ const dot=(p,col,r,fill)=>{x.beginPath();x.arc(X(p[0]),Y(p[1]),r,0,TAU);if(fill){x.fillStyle=col;x.fill()}else{x.strokeStyle=col;x.lineWidth=2;x.stroke()}};
+ if(consent){
+  x.save();x.beginPath();x.rect(X(0),Y(H),W*s,H*s);x.clip();x.strokeStyle=ring;x.globalAlpha=.4;x.lineWidth=1;
+  BE.forEach((bk,i)=>{if(ds[i]==null)return;x.beginPath();x.arc(X(bk[0]),Y(bk[1]),ds[i]*s,0,TAU);x.stroke()});x.restore();
+  trail(tr,mut,1);trail(ft,fuse,2.5);dot(z,rssi,4,true);dot(ft[ft.length-1],fuse,8,true);dot(truth,fg,6,false);
+ }else{x.fillStyle=mut;x.font="600 16px system-ui,sans-serif";x.textAlign="center";x.fillText("Tracking off",X(W/2),Y(H/2));x.textAlign="left"}
+ BE.forEach((bk,i)=>{const off=i===dead,px=X(bk[0]),py=Y(bk[1]);x.fillStyle=off?mut:bad;x.beginPath();x.moveTo(px,py-9);x.lineTo(px-8,py+6);x.lineTo(px+8,py+6);x.closePath();x.fill();x.fillStyle=fg;x.font="12px system-ui,sans-serif";x.fillText("B"+(i+1)+(off?" off":""),px+(bk[0]?-34:12),py+(bk[1]?18:-12))});
+ let[c,cw,chh]=fit($("ch"));const mx=Math.max(3,...e1,...e2);
+ c.strokeStyle=line;c.lineWidth=1;c.beginPath();c.moveTo(0,chh-4);c.lineTo(cw,chh-4);c.stroke();
+ c.fillStyle=mut;c.font="11px system-ui,sans-serif";c.fillText(mx.toFixed(0)+" m",2,11);c.fillText("0",2,chh-8);
+ const L=(a,col)=>{c.strokeStyle=col;c.lineWidth=2;c.beginPath();a.forEach((v,i)=>{const px=i/239*cw,py=chh-4-v/mx*(chh-16);i?c.lineTo(px,py):c.moveTo(px,py)});c.stroke()};
+ L(e1,rssi);L(e2,fuse);
+}
+$("fu").onchange=e=>fusion=e.target.checked;
+$("co").onchange=e=>consent=e.target.checked;
+$("de").onchange=e=>dead=+e.target.value;
+$("no").oninput=e=>{sigma=+e.target.value;$("nov").textContent=sigma+" dB"};
+$("pa").onclick=e=>{paused=!paused;e.target.textContent=paused?"Resume":"Pause"};
+setInterval(()=>{if(!paused)tick()},250);addEventListener("resize",draw);tick();
+</script>
+</body>
+</html>
