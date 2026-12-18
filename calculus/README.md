@@ -39,5 +39,5 @@ Set `save_plots = false` at the top if you don't want the files.
 
 ## Help used
 
-This is my course project. I used an AI tool (Claude) to tidy the script for this repo,
-check that it runs and write this README.
+This is my course project. I used AI tools to help write the MATLAB script.
+I also used one (Claude) to tidy it for this repo, check that it runs and write this README.
