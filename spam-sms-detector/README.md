@@ -47,4 +47,4 @@ It needs only Python 3. It prints the results and writes `spam_predictions.csv` 
 
 ## Help used
 
-This is my course project. I used an AI tool (Claude) to check that the program runs and write this README.
+This is my course project. I used AI tools to help write the code, check that it runs and write this README.
