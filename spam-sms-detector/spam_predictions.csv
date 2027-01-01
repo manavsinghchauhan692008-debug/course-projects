@@ -1,0 +1,41 @@
+id,message,actual_label,predicted_label,score,correct
+1,WINNER!! You have won a FREE iPhone 15. Click http://bit.ly/3xFreeGift to claim your prize now.,spam,spam,19,Yes
+2,"Hey, are you free this evening? Let's catch up for coffee near the college gate.",not spam,not spam,2,Yes
+3,Your OTP for login is 482913. Do not share it with anyone. - HDFC Bank,not spam,not spam,2,Yes
+4,Congratulations! You have been selected for a cash reward of Rs 50000. Call 9876543210 to receive it.,spam,spam,8,Yes
+5,URGENT: Your bank account will be blocked today. Verify your KYC at www.kyc-update-india.top immediately.,spam,spam,11,Yes
+6,Don't forget the project meeting at 4 pm in Lab 2. Bring your laptop.,not spam,not spam,0,Yes
+7,"Rs 2,500 has been credited to your account ending 4821 via IMPS on 05-Nov. Available balance: Rs 18,430.",not spam,not spam,1,Yes
+8,Your OTP is 482913. Click https://secure-bank-login.xyz to verify your account immediately.,spam,spam,10,Yes
+9,Your parcel is held at the depot. Pay Rs 25 delivery fee at tinyurl.com/p4rcel-fee to release it.,spam,not spam,3,No
+10,Please click a photo of the lab notes and send it to me on WhatsApp. I need it before 8.,not spam,not spam,2,Yes
+11,Claim your FREE reward points before the offer expires tonight! Limited stock. Visit shop-deals.club/rewards,spam,spam,13,Yes
+12,Your order #48213 has been shipped and will arrive by Tuesday. Track it at https://www.example.com/track/48213,not spam,not spam,3,Yes
+13,"You have won a lottery of Rs 25,00,000. Send your name and bank details to claim the prize.",spam,spam,10,Yes
+14,Call me when you reach the station. My number is 9812345678.,not spam,not spam,2,Yes
+15,"Dear customer, your loan is pre-approved. Reply YES or call 8888877777 for instant cash.",spam,not spam,4,No
+16,HAPPY BIRTHDAY!! Wishing you a wonderful year ahead. Party at my place on Saturday!,not spam,not spam,2,Yes
+17,FREE entry in our weekly draw! Text WIN to 80085. Claim your prize at www.weekly-draw.club,spam,spam,11,Yes
+18,I won't be able to come to class today. Can you share the attendance sheet later?,not spam,not spam,0,Yes
+19,URGENT: Class is cancelled today due to rain. Please verify the new schedule at www.college-portal.example.edu/schedule,not spam,spam,8,No
+20,Get FREE data for 30 days! Click here: http://free-data-pack.info/offer and enjoy unlimited internet.,spam,spam,9,Yes
+21,"Your IRCTC train ticket PNR 4521896307 is confirmed. Coach S4, Seat 32. Happy journey.",not spam,not spam,0,Yes
+22,Your account has been suspended due to suspicious activity. Click www.account-restore.net to unlock.,spam,spam,6,Yes
+23,Hurry! Limited time offer: Win cash prizes worth Rs 1 lakh. Call +91 98765 43210 today.,spam,spam,6,Yes
+24,Thanks for the notes! I will return the book tomorrow.,not spam,not spam,0,Yes
+25,"Your electricity bill of Rs 1,240 is due on 12 Nov. Pay online at www.example-power.in or at any customer care centre.",not spam,not spam,3,Yes
+26,"Dear user, you are the lucky WINNER of our monthly jackpot. Send 'CLAIM' to 56789 to get your gift.",spam,spam,7,Yes
+27,"Hi, this is Rohan from the placement cell. Please submit your resume on the college portal before Friday. Call 9988776655 for queries.",not spam,not spam,2,Yes
+28,Your SIM will be blocked within 24 hours. Click http://sim-kyc-update.in and verify your KYC details.,spam,spam,9,Yes
+29,Dinner is ready. Come home soon.,not spam,not spam,0,Yes
+30,URGENT: Your electricity will be disconnected tonight. Call 9090909090 or click http://power-bill-help.in,spam,spam,10,Yes
+31,Your OTP is 593021 for the payment of Rs 499. Click https://pay.example.com/confirm to complete the transaction. Do not share this OTP.,not spam,spam,7,No
+32,Congratulations! Your number has won Rs 10 lakh in the Mega Lottery. Reply with your name and address to claim the prize.,spam,spam,12,Yes
+33,Reminder: Your dentist appointment is tomorrow at 10:30 AM. Reply C to confirm.,not spam,not spam,0,Yes
+34,Final notice: your credit card reward points will expire today. Click www.card-points-redeem.com to redeem cash now.,spam,spam,9,Yes
+35,Work from home and earn Rs 5000 daily. No investment needed. WhatsApp 7000012345 to join today.,spam,not spam,2,No
+36,Lecture notes for Unit 3 are uploaded on the class portal: https://classroom.example.com/unit3,not spam,not spam,3,Yes
+37,"Dear user, we found a pending refund of Rs 4,850 in your name. Verify your details at http://refund-status-india.top to receive the money.",spam,spam,5,Yes
+38,Congratulations on clearing the first round! Your interview is scheduled for Monday at 10 AM.,not spam,not spam,2,Yes
+39,Exclusive offer: get a personal loan up to Rs 10 lakh at 5% interest. Limited period. Apply: loans4u.in/apply,spam,spam,5,Yes
+40,Please check the shared document and give your feedback by Friday.,not spam,not spam,0,Yes
