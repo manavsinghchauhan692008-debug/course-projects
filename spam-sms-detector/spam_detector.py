@@ -27,7 +27,7 @@ link_regex = re.compile(r"https?://\S+|www\.\S+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*"
                         re.IGNORECASE)
 phone_regex = re.compile(r"(?<!\d)(?:\+?91[\s-]?|0)?[6-9]\d{4}[\s-]?\d{5}(?!\d)")
 
-# 40 sample messages that I labelled myself (all numbers/links are fake)
+# 40 sample messages made with an AI tool, each with its label (all numbers/links are fake)
 messages = [
     ("WINNER!! You have won a FREE iPhone 15. Click http://bit.ly/3xFreeGift to claim your prize now.", "spam"),
     ("Hey, are you free this evening? Let's catch up for coffee near the college gate.", "not spam"),

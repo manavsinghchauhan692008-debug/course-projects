@@ -22,7 +22,7 @@ A total of **5 or more** means spam. No single sign gives more than 3 points, so
 
 ## Result
 
-I wrote and labelled the 40 messages myself: 20 spam and 20 not spam. The program got 35 right.
+The 40 sample messages were made with an AI tool: 20 spam and 20 not spam. The program got 35 right.
 
 | | Marked spam | Marked not spam |
 |---|---|---|
@@ -47,4 +47,4 @@ It needs only Python 3. It prints the results and writes `spam_predictions.csv` 
 
 ## Help used
 
-This is my course project. I used AI tools to help write the code, check that it runs and write this README.
+This is my course project. I used AI tools to help write the code, make the sample messages, check that the program runs and write this README.
